@@ -607,7 +607,10 @@
     <!-- Include jsPDF library for PDF export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     
-    <script src="constants.js"></script>
+    <!-- Load constants first (fallback - optional if backend is running) -->
+    <script src="constants.js" onerror="console.warn('constants.js not found - will use backend data')"></script>
+    <!-- API Service for backend integration (required) -->
+    <script src="api-service.js"></script>
     <script src="calculator.js"></script>
     <script src="pdf-export-new.js"></script>
     <script src="app.js"></script>

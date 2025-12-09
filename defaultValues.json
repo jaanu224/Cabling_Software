@@ -1,0 +1,12 @@
+{
+  "ambientTemp": 25,
+  "initialTemp": 25,
+  "finalTemp": 90,
+  "F": 1.0,
+  "delta": 1.0,
+  "sigma1": 1.0,
+  "sigma2": 2400000,
+  "sigma3": 2400000,
+  "rho2": 3.5,
+  "rho3": 3.5
+}

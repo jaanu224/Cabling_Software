@@ -1,0 +1,102 @@
+{
+  "PE": {
+    "rho": 3.5,
+    "sigma": 2400000,
+    "name": "Polyethylene (PE)"
+  },
+  "XLPE": {
+    "rho": 3.5,
+    "sigma": 2400000,
+    "name": "Cross-linked Polyethylene (XLPE)"
+  },
+  "PVC_3kV": {
+    "rho": 5.0,
+    "sigma": 1700000,
+    "name": "PVC (up to 3 kV)"
+  },
+  "PVC_gt3kV": {
+    "rho": 6.0,
+    "sigma": 1700000,
+    "name": "PVC (greater than 3 kV)"
+  },
+  "EPR_3kV": {
+    "rho": 3.5,
+    "sigma": 2000000,
+    "name": "EPR (up to 3 kV)"
+  },
+  "EPR_gt3kV": {
+    "rho": 5.0,
+    "sigma": 2000000,
+    "name": "EPR (greater than 3 kV)"
+  },
+  "Paper_solid": {
+    "rho": 6.0,
+    "sigma": 2000000,
+    "name": "Paper (solid)"
+  },
+  "Paper_oilfilled": {
+    "rho": 5.0,
+    "sigma": 2000000,
+    "name": "Paper (oil-filled)"
+  },
+  "Oil": {
+    "rho": 7.0,
+    "sigma": 1700000,
+    "name": "Oil"
+  },
+  "ButylRubber": {
+    "rho": 5.0,
+    "sigma": 2000000,
+    "name": "Butyl Rubber"
+  },
+  "NaturalRubber": {
+    "rho": 5.0,
+    "sigma": 2000000,
+    "name": "Natural Rubber"
+  },
+  "PVC_covering_35kV": {
+    "rho": 5.0,
+    "sigma": 1700000,
+    "name": "PVC Covering (up to 35 kV)"
+  },
+  "PVC_covering_gt35kV": {
+    "rho": 6.0,
+    "sigma": 1700000,
+    "name": "PVC Covering (greater than 35 kV)"
+  },
+  "PVC_bitumen_corrugated": {
+    "rho": 6.0,
+    "sigma": 1700000,
+    "name": "PVC Bitumen Corrugated"
+  },
+  "PE_covering": {
+    "rho": 3.5,
+    "sigma": 2400000,
+    "name": "PE Covering"
+  },
+  "JuteFibrous": {
+    "rho": 6.0,
+    "sigma": 2000000,
+    "name": "Jute/Fibrous"
+  },
+  "RubberSandwich": {
+    "rho": 6.0,
+    "sigma": 2000000,
+    "name": "Rubber Sandwich"
+  },
+  "Polychloroprene": {
+    "rho": 5.5,
+    "sigma": 2000000,
+    "name": "Polychloroprene"
+  },
+  "SemiConducting_XLPE_PE": {
+    "rho": 2.5,
+    "sigma": 2400000,
+    "name": "Semi-conducting (XLPE/PE)"
+  },
+  "SemiConducting_EPR": {
+    "rho": 3.5,
+    "sigma": 2100000,
+    "name": "Semi-conducting (EPR)"
+  }
+}

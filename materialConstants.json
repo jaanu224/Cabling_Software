@@ -1,0 +1,91 @@
+{
+  "aluminum": {
+    "K": 148,
+    "beta": 228,
+    "sigma1": 2500000,
+    "rho20": 2.8264e-8,
+    "F": 1.0,
+    "delta": 1.0,
+    "sigma2": 0.5,
+    "sigma3": 0.5,
+    "name": "Aluminum"
+  },
+  "copper": {
+    "K": 226,
+    "beta": 234.5,
+    "sigma1": 3450000,
+    "rho20": 1.7241e-8,
+    "F": 1.0,
+    "delta": 1.0,
+    "sigma2": 0.5,
+    "sigma3": 0.5,
+    "name": "Copper"
+  },
+  "lead": {
+    "K": 41,
+    "beta": 230,
+    "sigma1": 1450000,
+    "rho20": 2.14e-7,
+    "F": 1.0,
+    "delta": 1.0,
+    "sigma2": 0.5,
+    "sigma3": 0.5,
+    "name": "Lead"
+  },
+  "sheathLead": {
+    "K": 41,
+    "beta": 230,
+    "sigma1": 1450000,
+    "rho20": 2.14e-7,
+    "F": 1.0,
+    "delta": 1.0,
+    "sigma2": 2400000,
+    "sigma3": 2400000,
+    "rho2": 3.5,
+    "rho3": 3.5,
+    "finalTemp": 250,
+    "name": "Lead or Lead Alloy"
+  },
+  "sheathSteel": {
+    "K": 78,
+    "beta": 202,
+    "sigma1": 3800000,
+    "rho20": 1.38e-7,
+    "F": 1.0,
+    "delta": 1.0,
+    "sigma2": 2400000,
+    "sigma3": 2400000,
+    "rho2": 3.5,
+    "rho3": 3.5,
+    "finalTemp": 250,
+    "name": "Steel"
+  },
+  "sheathBronze": {
+    "K": 180,
+    "beta": 313,
+    "sigma1": 3400000,
+    "rho20": 1.38e-7,
+    "F": 1.0,
+    "delta": 1.0,
+    "sigma2": 2400000,
+    "sigma3": 2400000,
+    "rho2": 3.5,
+    "rho3": 3.5,
+    "finalTemp": 250,
+    "name": "Bronze"
+  },
+  "sheathAluminum": {
+    "K": 148,
+    "beta": 228,
+    "sigma1": 2500000,
+    "rho20": 2.84e-8,
+    "F": 1.0,
+    "delta": 1.0,
+    "sigma2": 2400000,
+    "sigma3": 2400000,
+    "rho2": 3.5,
+    "rho3": 3.5,
+    "finalTemp": 250,
+    "name": "Aluminum"
+  }
+}
