@@ -11,8 +11,20 @@ const STANDARD_CONDUCTOR_AREAS = [
     800, 1000, 1200, 1500, 1800, 2000, 2500, 3000
 ];
 
-// Toast notification function
+// Toast notification function with duplicate prevention
+let lastToastMessage = '';
+let lastToastTime = 0;
+
 function showToast(message, type = 'warning') {
+    // Prevent duplicate toasts within 1 second
+    const now = Date.now();
+    if (message === lastToastMessage && (now - lastToastTime) < 1000) {
+        return; // Skip duplicate toast
+    }
+    
+    lastToastMessage = message;
+    lastToastTime = now;
+    
     // Create toast container if it doesn't exist
     let container = document.querySelector('.toast-container');
     if (!container) {
@@ -80,6 +92,26 @@ document.addEventListener('DOMContentLoaded', function() {
         hamburger.addEventListener('click', function() {
             navMenu.classList.toggle('active');
         });
+    }
+
+    // Update page theme function
+    function updatePageTheme(targetPage) {
+        // Remove all page-specific classes
+        document.body.classList.remove('page-home', 'page-contact', 'page-references');
+        
+        // Add the appropriate page class
+        if (targetPage) {
+            document.body.classList.add('page-' + targetPage);
+        }
+        
+        // Remove calculator-active class when navigating away from home
+        if (targetPage !== 'home') {
+            document.body.classList.remove('calculator-active');
+            const homePage = document.getElementById('home');
+            if (homePage) {
+                homePage.classList.remove('calculator-active');
+            }
+        }
     }
 
     // Add real-time validation for input limits
@@ -283,16 +315,42 @@ document.addEventListener('DOMContentLoaded', function() {
             const inner = parseFloat(innerDiameterInput.value);
             const outer = parseFloat(outerDiameterInput.value);
             
-            // Check if inner >= outer and add red border
+            // Check if inner >= outer
             if (!isNaN(inner) && !isNaN(outer) && inner >= outer) {
+                // Add red border
                 innerDiameterInput.style.borderColor = '#ef4444';
                 outerDiameterInput.style.borderColor = '#ef4444';
                 calculatedThicknessInput.style.borderColor = '#ef4444';
+                
+                // Clear the calculated values
+                calculatedThicknessInput.value = '';
+                if (deltaInput) deltaInput.value = '';
+                if (crossSectionSheathInput) crossSectionSheathInput.value = '';
+                
+                // Hide the thickness and cross-sectional area fields (entire containers)
+                const thicknessContainer = calculatedThicknessInput.closest('.form-group');
+                if (thicknessContainer) thicknessContainer.style.display = 'none';
+                const areaGroupSheath = document.getElementById('areaGroupSheath');
+                if (areaGroupSheath) areaGroupSheath.style.display = 'none';
+                
+                // Show popup message
+                showToast('Outer diameter must be greater than inner diameter', 'error');
+                
+                return; // Stop calculation
             } else {
                 // Remove red border if valid
                 innerDiameterInput.style.borderColor = '';
                 outerDiameterInput.style.borderColor = '';
                 calculatedThicknessInput.style.borderColor = '';
+                
+                // Show the thickness and cross-sectional area fields (entire containers)
+                const thicknessContainer = calculatedThicknessInput.closest('.form-group');
+                if (thicknessContainer) thicknessContainer.style.display = 'flex';
+                
+                const areaGroupSheath = document.getElementById('areaGroupSheath');
+                if (areaGroupSheath && materialTypeSelect && materialTypeSelect.value === 'sheath') {
+                    areaGroupSheath.style.display = 'flex';
+                }
             }
             
             if (!isNaN(inner) && !isNaN(outer) && outer > inner) {
@@ -359,13 +417,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     lastOuterDiameterWarning = now;
                 }
             }
-            // Check if outer is greater than inner
-            if (this.value && innerDiameterInput && innerDiameterInput.value && value <= innerValue) {
-                if (now - lastOuterDiameterWarning > 3000) {
-                    showToast('Outer diameter must be greater than inner diameter', 'warning');
-                    lastOuterDiameterWarning = now;
-                }
-            }
+            // Diameter validation is handled by calculateThicknessFromDiameters function
             // Restrict to 3 decimal places
             if (this.value && this.value.includes('.')) {
                 const parts = this.value.split('.');
@@ -624,6 +676,10 @@ function initializeFormHandlers() {
             // Show calculator section immediately
             if (calculatorSection) calculatorSection.style.display = 'block';
             
+            // Add calculator-active class to enable scrolling
+            document.body.classList.add('calculator-active');
+            document.getElementById('home').classList.add('calculator-active');
+            
             // Use requestAnimationFrame to defer heavy operations
             requestAnimationFrame(() => {
                 if (materialTypeSelect) {
@@ -687,6 +743,10 @@ function initializeFormHandlers() {
             
             // Show calculator section immediately
             if (calculatorSection) calculatorSection.style.display = 'block';
+            
+            // Add calculator-active class to enable scrolling
+            document.body.classList.add('calculator-active');
+            document.getElementById('home').classList.add('calculator-active');
             
             // Use requestAnimationFrame to defer heavy operations
             requestAnimationFrame(() => {
@@ -838,6 +898,21 @@ function initializeFormHandlers() {
                 if (outerSheathTypeGroup) outerSheathTypeGroup.style.display = 'none';
                 if (insulationType) insulationType.value = '';
                 if (outerSheathType) outerSheathType.value = '';
+                
+                // Make thermal property fields not required for conductor calculations
+                const mediaSide2El = document.getElementById('mediaSide2');
+                const sigma2El = document.getElementById('sigma2');
+                const rho2El = document.getElementById('rho2');
+                const mediaSide3El = document.getElementById('mediaSide3');
+                const sigma3El = document.getElementById('sigma3');
+                const rho3El = document.getElementById('rho3');
+                
+                if (mediaSide2El) mediaSide2El.required = false;
+                if (sigma2El) sigma2El.required = false;
+                if (rho2El) rho2El.required = false;
+                if (mediaSide3El) mediaSide3El.required = false;
+                if (sigma3El) sigma3El.required = false;
+                if (rho3El) rho3El.required = false;
             } else if (this.value === 'sheath') {
                 if (conductorTypeGroup) conductorTypeGroup.style.display = 'none';
                 if (sheathTypeGroup) sheathTypeGroup.style.display = 'block';
@@ -907,6 +982,21 @@ function initializeFormHandlers() {
                 if (outerSheathTypeGroup) outerSheathTypeGroup.style.display = 'none';
                 if (insulationType) insulationType.required = false;
                 if (outerSheathType) outerSheathType.required = false;
+                
+                // Make thermal property fields required for sheath calculations
+                const mediaSide2El = document.getElementById('mediaSide2');
+                const sigma2El = document.getElementById('sigma2');
+                const rho2El = document.getElementById('rho2');
+                const mediaSide3El = document.getElementById('mediaSide3');
+                const sigma3El = document.getElementById('sigma3');
+                const rho3El = document.getElementById('rho3');
+                
+                if (mediaSide2El) mediaSide2El.required = true;
+                if (sigma2El) sigma2El.required = true;
+                if (rho2El) rho2El.required = true;
+                if (mediaSide3El) mediaSide3El.required = true;
+                if (sigma3El) sigma3El.required = true;
+                if (rho3El) rho3El.required = true;
             } else {
                 if (conductorTypeGroup) conductorTypeGroup.style.display = 'none';
                 if (sheathTypeGroup) sheathTypeGroup.style.display = 'none';
@@ -1182,6 +1272,12 @@ function initializeFormHandlers() {
             console.log('Event object:', e);
             e.preventDefault();
             
+            // Check HTML5 form validity first
+            if (!heatingForm.checkValidity()) {
+                heatingForm.reportValidity();
+                return;
+            }
+            
             // Add loading state with smooth animation
             const calculateBtn = document.querySelector('.calculate-btn');
             let originalBtnText = '';
@@ -1216,6 +1312,126 @@ function initializeFormHandlers() {
                 console.error('Material type is empty!');
                 alert('Please select a material type. Click "Conductor" or "Sheath / Screen" button first.');
                 return;
+            }
+            
+            // Additional validation for thickness mode with diameters
+            const thicknessModeValue = document.getElementById('thicknessMode')?.value;
+            if (thicknessModeValue === 'diameters') {
+                const innerDiameterEl = document.getElementById('innerDiameter');
+                const outerDiameterEl = document.getElementById('outerDiameter');
+                
+                if (!innerDiameterEl.value || innerDiameterEl.value.trim() === '') {
+                    alert('Please enter inner diameter value.');
+                    innerDiameterEl.focus();
+                    return;
+                }
+                
+                if (!outerDiameterEl.value || outerDiameterEl.value.trim() === '') {
+                    alert('Please enter outer diameter value.');
+                    outerDiameterEl.focus();
+                    return;
+                }
+                
+                const innerValue = parseFloat(innerDiameterEl.value);
+                const outerValue = parseFloat(outerDiameterEl.value);
+                
+                if (isNaN(innerValue) || innerValue <= 0) {
+                    alert('Please enter a valid inner diameter value greater than 0.');
+                    innerDiameterEl.focus();
+                    return;
+                }
+                
+                if (isNaN(outerValue) || outerValue <= 0) {
+                    alert('Please enter a valid outer diameter value greater than 0.');
+                    outerDiameterEl.focus();
+                    return;
+                }
+                
+                if (outerValue <= innerValue) {
+                    alert('Outer diameter must be greater than inner diameter.');
+                    outerDiameterEl.focus();
+                    return;
+                }
+            }
+            
+            // Validate thermal property fields for sheath calculations
+            if (materialType === 'sheath') {
+                const mediaSide2El = document.getElementById('mediaSide2');
+                const sigma2El = document.getElementById('sigma2');
+                const rho2El = document.getElementById('rho2');
+                const mediaSide3El = document.getElementById('mediaSide3');
+                const sigma3El = document.getElementById('sigma3');
+                const rho3El = document.getElementById('rho3');
+                
+                // Validate Material Before Sheath or Screen
+                if (!mediaSide2El.value || mediaSide2El.value.trim() === '') {
+                    alert('Please select Material Before Sheath or Screen.');
+                    mediaSide2El.focus();
+                    return;
+                }
+                
+                // Validate Volumetric Specific Heat of Media Before Screen or Sheath
+                if (!sigma2El.value || sigma2El.value.trim() === '') {
+                    alert('Please enter Volumetric Specific Heat of Media Before Screen or Sheath.');
+                    sigma2El.focus();
+                    return;
+                }
+                
+                const sigma2Value = parseFloat(sigma2El.value);
+                if (isNaN(sigma2Value) || sigma2Value <= 0) {
+                    alert('Please enter a valid Volumetric Specific Heat value greater than 0.');
+                    sigma2El.focus();
+                    return;
+                }
+                
+                // Validate Thermal Resistivity of Media Before Screen or Sheath
+                if (!rho2El.value || rho2El.value.trim() === '') {
+                    alert('Please enter Thermal Resistivity of Media Before Screen or Sheath.');
+                    rho2El.focus();
+                    return;
+                }
+                
+                const rho2Value = parseFloat(rho2El.value);
+                if (isNaN(rho2Value) || rho2Value <= 0) {
+                    alert('Please enter a valid Thermal Resistivity value greater than 0.');
+                    rho2El.focus();
+                    return;
+                }
+                
+                // Validate Material After Sheath or Screen
+                if (!mediaSide3El.value || mediaSide3El.value.trim() === '') {
+                    alert('Please select Material After Sheath or Screen.');
+                    mediaSide3El.focus();
+                    return;
+                }
+                
+                // Validate Volumetric Specific Heat of Media After Screen or Sheath
+                if (!sigma3El.value || sigma3El.value.trim() === '') {
+                    alert('Please enter Volumetric Specific Heat of Media After Screen or Sheath.');
+                    sigma3El.focus();
+                    return;
+                }
+                
+                const sigma3Value = parseFloat(sigma3El.value);
+                if (isNaN(sigma3Value) || sigma3Value <= 0) {
+                    alert('Please enter a valid Volumetric Specific Heat value greater than 0.');
+                    sigma3El.focus();
+                    return;
+                }
+                
+                // Validate Thermal Resistivity of Media After Screen or Sheath
+                if (!rho3El.value || rho3El.value.trim() === '') {
+                    alert('Please enter Thermal Resistivity of Media After Screen or Sheath.');
+                    rho3El.focus();
+                    return;
+                }
+                
+                const rho3Value = parseFloat(rho3El.value);
+                if (isNaN(rho3Value) || rho3Value <= 0) {
+                    alert('Please enter a valid Thermal Resistivity value greater than 0.');
+                    rho3El.focus();
+                    return;
+                }
             }
             
             // Get area from the correct field based on material type
@@ -1307,6 +1523,22 @@ function initializeFormHandlers() {
                 // For sheaths, validate calculation mode (but allow if thickness mode is selected)
                 const thicknessModeValue = document.getElementById('thicknessMode')?.value;
                 const hasThicknessMode = thicknessModeValue && (thicknessModeValue === 'thickness' || thicknessModeValue === 'diameters');
+                
+                // Validate diameter fields when thickness mode is set to "diameters"
+                if (thicknessModeValue === 'diameters') {
+                    if (isNaN(innerDiameterInput) || !innerDiameterInput) {
+                        alert('Please enter inner diameter value.');
+                        return;
+                    }
+                    if (isNaN(outerDiameterInput) || !outerDiameterInput) {
+                        alert('Please enter outer diameter value.');
+                        return;
+                    }
+                    if (outerDiameterInput <= innerDiameterInput) {
+                        alert('Outer diameter must be greater than inner diameter.');
+                        return;
+                    }
+                }
                 
                 if (!calculationMode && !isNonAdiabaticOnlyMode && !hasThicknessMode) {
                     alert('Please select a calculation mode or thickness calculation mode.');
@@ -2402,3 +2634,260 @@ function resetForm() {
     attachInfoToggle('rho2Info', 'rho2Hint');
     attachInfoToggle('rho3Info', 'rho3Hint');
     attachInfoToggle('mediaSide3Info', 'mediaSide3Hint');
+
+// Function to hide calculator and restore home page scrolling behavior
+function hideCalculator() {
+    const calculatorSection = document.getElementById('calculatorSection');
+    const resultsCard = document.getElementById('results');
+    
+    if (calculatorSection) calculatorSection.style.display = 'none';
+    if (resultsCard) resultsCard.style.display = 'none';
+    
+    // Remove calculator-active classes to restore static home page
+    document.body.classList.remove('calculator-active');
+    const homePage = document.getElementById('home');
+    if (homePage) {
+        homePage.classList.remove('calculator-active');
+    }
+}
+
+// Reset form function
+function resetForm() {
+    const heatingForm = document.getElementById('heatingForm');
+    if (heatingForm) {
+        heatingForm.reset();
+    }
+    
+    // Hide results
+    const resultsCard = document.getElementById('results');
+    if (resultsCard) {
+        resultsCard.style.display = 'none';
+    }
+    
+    // Reset material type selection
+    const materialTypeSelect = document.getElementById('materialType');
+    if (materialTypeSelect) {
+        materialTypeSelect.value = '';
+        materialTypeSelect.dispatchEvent(new Event('change'));
+    }
+    
+    // Hide calculator and restore home page behavior
+    hideCalculator();
+}
+
+// Make resetForm available globally
+window.resetForm = resetForm;
+
+// Add click handler to home navigation to hide calculator
+document.addEventListener('DOMContentLoaded', function() {
+    const homeNavLink = document.querySelector('a[data-page="home"]');
+    if (homeNavLink) {
+        homeNavLink.addEventListener('click', function() {
+            // Small delay to ensure page switching happens first
+            setTimeout(hideCalculator, 100);
+        });
+    }
+});
+
+// Function to validate diameter inputs
+function validateDiameters() {
+    const innerDiameterInput = document.getElementById('innerDiameter');
+    const outerDiameterInput = document.getElementById('outerDiameter');
+    
+    if (!innerDiameterInput || !outerDiameterInput) {
+        return true; // If fields don't exist, validation passes
+    }
+    
+    const inner = parseFloat(innerDiameterInput.value);
+    const outer = parseFloat(outerDiameterInput.value);
+    
+    // Check if both values are present and outer > inner
+    if (!isNaN(inner) && !isNaN(outer)) {
+        if (outer <= inner) {
+            showToast('Outer diameter must be greater than inner diameter', 'error');
+            return false;
+        }
+    }
+    
+    return true;
+}
+
+// Make validateDiameters available globally for form validation
+window.validateDiameters = validateDiameters; 
+   // Button handlers for conductor and sheath
+    const openConductorBtn = document.getElementById('openConductor');
+    const openSheathBtn = document.getElementById('openSheath');
+    const calculatorSection = document.getElementById('calculatorSection');
+    const materialTypeSelect = document.getElementById('materialType');
+    const materialTypeGroup = document.getElementById('materialTypeGroup');
+    const conductorType = document.getElementById('conductorType');
+    const initialTempInput = document.getElementById('initialTemp');
+
+    if (openConductorBtn) {
+        openConductorBtn.addEventListener('click', function() {
+            // Hide previous results
+            const resultsCard = document.getElementById('results');
+            if (resultsCard) resultsCard.style.display = 'none';
+            
+            // Show calculator section immediately
+            if (calculatorSection) calculatorSection.style.display = 'block';
+            
+            // Add calculator-active class to enable scrolling
+            document.body.classList.add('calculator-active');
+            document.getElementById('home').classList.add('calculator-active');
+            
+            // Set material type to conductor
+            if (materialTypeSelect) {
+                materialTypeSelect.value = 'conductor';
+                materialTypeSelect.dispatchEvent(new Event('change'));
+            }
+            if (materialTypeGroup) materialTypeGroup.style.display = 'none';
+            if (materialTypeSelect) materialTypeSelect.required = false;
+            
+            // Enable conductor type selection
+            if (conductorType) {
+                conductorType.disabled = false;
+                conductorType.style.backgroundColor = '';
+                conductorType.style.cursor = '';
+                conductorType.required = true;
+            }
+            
+            // Set conductor initial temperature to 90°C (readonly)
+            if (initialTempInput) {
+                initialTempInput.value = '90';
+                initialTempInput.readOnly = true;
+                initialTempInput.disabled = true;
+                initialTempInput.style.backgroundColor = '#f3f4f6';
+                initialTempInput.style.cursor = 'not-allowed';
+            }
+            
+            // Scroll to calculator
+            setTimeout(() => {
+                calculatorSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        });
+    }
+
+    if (openSheathBtn) {
+        openSheathBtn.addEventListener('click', function() {
+            // Hide previous results
+            const resultsCard = document.getElementById('results');
+            if (resultsCard) resultsCard.style.display = 'none';
+            
+            // Show calculator section immediately
+            if (calculatorSection) calculatorSection.style.display = 'block';
+            
+            // Add calculator-active class to enable scrolling
+            document.body.classList.add('calculator-active');
+            document.getElementById('home').classList.add('calculator-active');
+            
+            // Set material type to sheath
+            if (materialTypeSelect) {
+                materialTypeSelect.value = 'sheath';
+                materialTypeSelect.dispatchEvent(new Event('change'));
+            }
+            if (materialTypeGroup) materialTypeGroup.style.display = 'none';
+            if (materialTypeSelect) materialTypeSelect.required = false;
+            
+            // Set sheath initial temperature to 80°C (editable)
+            if (initialTempInput) {
+                initialTempInput.value = '80';
+                initialTempInput.readOnly = false;
+                initialTempInput.disabled = false;
+                initialTempInput.style.backgroundColor = '';
+                initialTempInput.style.cursor = '';
+            }
+            
+            // Scroll to calculator
+            setTimeout(() => {
+                calculatorSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        });
+    }   
+ // Function to calculate thickness and cross-sectional area from diameters
+    function calculateThicknessFromDiameters() {
+        const calculatedThicknessInput = document.getElementById('calculatedThickness');
+        const crossSectionSheathInput = document.getElementById('crossSectionSheath');
+        const materialTypeSelect = document.getElementById('materialType');
+        const innerDiameterInput = document.getElementById('innerDiameter');
+        const outerDiameterInput = document.getElementById('outerDiameter');
+        const deltaInput = document.getElementById('delta');
+        
+        if (innerDiameterInput && outerDiameterInput && calculatedThicknessInput) {
+            const inner = parseFloat(innerDiameterInput.value);
+            const outer = parseFloat(outerDiameterInput.value);
+            
+            // Check if inner >= outer
+            if (!isNaN(inner) && !isNaN(outer) && inner >= outer) {
+                // Add red border
+                innerDiameterInput.style.borderColor = '#ef4444';
+                outerDiameterInput.style.borderColor = '#ef4444';
+                calculatedThicknessInput.style.borderColor = '#ef4444';
+                
+                // Clear the calculated values
+                calculatedThicknessInput.value = '';
+                if (deltaInput) deltaInput.value = '';
+                if (crossSectionSheathInput) crossSectionSheathInput.value = '';
+                
+                // Hide the thickness and cross-sectional area fields (entire containers)
+                const thicknessContainer = calculatedThicknessInput.closest('.form-group');
+                if (thicknessContainer) thicknessContainer.style.display = 'none';
+                const areaGroupSheath = document.getElementById('areaGroupSheath');
+                if (areaGroupSheath) areaGroupSheath.style.display = 'none';
+                
+                // Show popup message
+                showToast('Outer diameter must be greater than inner diameter', 'error');
+                
+                return; // Stop calculation
+            } else {
+                // Remove red border if valid
+                innerDiameterInput.style.borderColor = '';
+                outerDiameterInput.style.borderColor = '';
+                calculatedThicknessInput.style.borderColor = '';
+                
+                // Show the thickness and cross-sectional area fields (entire containers)
+                const thicknessContainer = calculatedThicknessInput.closest('.form-group');
+                if (thicknessContainer) thicknessContainer.style.display = 'flex';
+                
+                const areaGroupSheath = document.getElementById('areaGroupSheath');
+                if (areaGroupSheath && materialTypeSelect && materialTypeSelect.value === 'sheath') {
+                    areaGroupSheath.style.display = 'flex';
+                }
+            }
+            
+            if (!isNaN(inner) && !isNaN(outer) && outer > inner) {
+                const thickness = (outer - inner) / 2;
+                calculatedThicknessInput.value = thickness.toFixed(3);
+                // Also update the delta input for calculations
+                if (deltaInput) {
+                    deltaInput.value = thickness.toFixed(3);
+                }
+                
+                // Calculate cross-sectional area for sheath: A = π/4 * (Do² - Di²)
+                if (crossSectionSheathInput && materialTypeSelect && materialTypeSelect.value === 'sheath') {
+                    const area = (Math.PI / 4) * (Math.pow(outer, 2) - Math.pow(inner, 2));
+                    crossSectionSheathInput.value = area.toFixed(3);
+                }
+            } else {
+                calculatedThicknessInput.value = '';
+                if (deltaInput) {
+                    deltaInput.value = '';
+                }
+                if (crossSectionSheathInput && materialTypeSelect && materialTypeSelect.value === 'sheath') {
+                    crossSectionSheathInput.value = '';
+                }
+            }
+        }
+    }
+
+    // Add event listeners for diameter inputs if they exist
+    const innerDiameterInput = document.getElementById('innerDiameter');
+    const outerDiameterInput = document.getElementById('outerDiameter');
+    
+    if (innerDiameterInput) {
+        innerDiameterInput.addEventListener('input', calculateThicknessFromDiameters);
+    }
+    
+    if (outerDiameterInput) {
+        outerDiameterInput.addEventListener('input', calculateThicknessFromDiameters);
+    }

@@ -1597,16 +1597,16 @@ input[readonly][disabled]:focus {
 .toast {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
-    padding: 1rem 1.5rem;
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    min-width: 300px;
-    max-width: 400px;
+    gap: 0.5rem;
+    min-width: 200px;
+    max-width: 280px;
     animation: slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s;
-    font-size: 0.95rem;
+    font-size: 0.85rem;
     font-weight: 500;
 }
 
@@ -1619,7 +1619,7 @@ input[readonly][disabled]:focus {
 }
 
 .toast i {
-    font-size: 1.25rem;
+    font-size: 1rem;
     flex-shrink: 0;
 }
 
@@ -1646,4 +1646,50 @@ input[readonly][disabled]:focus {
         opacity: 0;
         transform: translateX(400px);
     }
+}
+
+/* Make home page static without scrolling ONLY when calculator is not shown */
+#home.page.active:not(.calculator-active) {
+    overflow: hidden;
+    height: 100vh;
+}
+
+#home.page.active:not(.calculator-active) .hero-section {
+    overflow: hidden;
+}
+
+/* Allow scrolling when calculator is active */
+#home.page.active.calculator-active {
+    overflow: auto !important;
+    height: auto !important;
+    min-height: 100vh;
+}
+
+/* Allow scrolling on other pages */
+.page:not(#home) {
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 100vh;
+}
+
+/* Ensure body can scroll when calculator is active */
+body.calculator-active {
+    overflow: auto !important;
+    height: auto !important;
+}
+
+/* Force scrolling for calculation forms */
+.calculation-form,
+.sheath-form,
+.conductor-form,
+#calculatorSection {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+}
+
+/* Remove any height restrictions from main container */
+.main-container {
+    height: auto !important;
+    overflow: visible !important;
 }

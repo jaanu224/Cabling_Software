@@ -267,44 +267,45 @@ async function exportToPDF_New(existingDoc = null, dataToUse = null, autoSave = 
             doc.setFontSize(14);
             doc.text('ln', formulaX + 36, formulaY);
             
-            // Opening parenthesis
-            doc.setFontSize(20);
-            doc.text('(', formulaX + 44, formulaY);
+            // Opening parenthesis for ln (large, spanning both numerator and denominator)
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(28);
+            doc.text('(', formulaX + 44, formulaY + 3);
             
             // Fraction - Greek letters theta and beta using Symbol font
             doc.setFont('symbol', 'normal');
             doc.setFontSize(14);
             
             // Numerator: θf + β
-            doc.text('q', formulaX + 48, formulaY - 4); // theta in Symbol font
+            doc.text('q', formulaX + 51, formulaY - 4); // theta in Symbol font
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(10);
-            doc.text('f', formulaX + 54, formulaY - 3);
+            doc.text('f', formulaX + 57, formulaY - 3);
             doc.setFontSize(14);
-            doc.text('+', formulaX + 57, formulaY - 4);
+            doc.text('+', formulaX + 60, formulaY - 4);
             doc.setFont('symbol', 'normal');
-            doc.text('b', formulaX + 62, formulaY - 4); // beta in Symbol font
+            doc.text('b', formulaX + 65, formulaY - 4); // beta in Symbol font
             
-            // Fraction line
-            doc.setLineWidth(0.6);
-            doc.line(formulaX + 48, formulaY + 2, formulaX + 68, formulaY + 2);
+            // Fraction line (thinner)
+            doc.setLineWidth(0.3);
+            doc.line(formulaX + 51, formulaY + 2, formulaX + 70, formulaY + 2);
             
             // Denominator: θi + β
             doc.setFont('symbol', 'normal');
             doc.setFontSize(14);
-            doc.text('q', formulaX + 48, formulaY + 10); // theta in Symbol font
+            doc.text('q', formulaX + 51, formulaY + 10); // theta in Symbol font
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(10);
-            doc.text('i', formulaX + 54, formulaY + 11);
+            doc.text('i', formulaX + 57, formulaY + 11);
             doc.setFontSize(14);
-            doc.text('+', formulaX + 57, formulaY + 10);
+            doc.text('+', formulaX + 60, formulaY + 10);
             doc.setFont('symbol', 'normal');
-            doc.text('b', formulaX + 62, formulaY + 10); // beta in Symbol font
+            doc.text('b', formulaX + 65, formulaY + 10); // beta in Symbol font
             
-            // Closing parenthesis
+            // Closing parenthesis for ln (large, spanning both numerator and denominator)
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(20);
-            doc.text(')', formulaX + 68, formulaY);
+            doc.setFontSize(28);
+            doc.text(')', formulaX + 72, formulaY + 3);
             
             // Blue arrow
             const arrowX = pageW - margin - 45;
